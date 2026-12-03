@@ -13,16 +13,15 @@ import (
 
 var _ Shortener = (*Service)(nil)
 
-var reservedWords = []string{
-	"api",
-	"ws",
-	"healthz",
-	"readyz",
-	"metrics",
-	"admin",
-}
-
 func validateAlias(a string) error {
+	var reservedWords = []string{
+		"api",
+		"ws",
+		"healthz",
+		"readyz",
+		"metrics",
+		"admin",
+	}
 
 	if a != "" {
 		if len(a) < 3 || len(a) > 32 {
