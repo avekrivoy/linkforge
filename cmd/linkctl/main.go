@@ -133,19 +133,19 @@ func runExport(
 	}
 
 	if err := ctx.Err(); err != nil {
-		fmt.Fprintln(stderr, err)
+		logger.Error("export cancelled", "error", err)
 		return 1
 	}
 
 	links, err := linkio.LoadFile(*db)
 	if err != nil {
-		fmt.Fprintf(stderr, "cannot load database: %v\n", err)
+		logger.Error("cannot load database", "error", err)
 		return 1
 	}
 
 	if *out == "" {
 		if err := linkio.WriteCSV(stdout, links); err != nil {
-			fmt.Fprintf(stderr, "cannot write CSV: %v\n", err)
+			logger.Error("cannot write CSV", "error", err)
 			return 1
 		}
 		return 0
@@ -153,7 +153,7 @@ func runExport(
 
 	file, err := os.Create(*out)
 	if err != nil {
-		fmt.Fprintf(stderr, "cannot create output file: %v\n", err)
+		logger.Error("cannot create output file", "error", err)
 		return 1
 	}
 
@@ -161,10 +161,10 @@ func runExport(
 	closeErr := file.Close()
 
 	if writeErr != nil {
-		fmt.Fprintf(stderr, "cannot write CSV: %v\n", writeErr)
+		logger.Error("cannot write CSV", "error", writeErr)
 	}
 	if closeErr != nil {
-		fmt.Fprintf(stderr, "cannot close output file: %v\n", closeErr)
+		logger.Error("cannot close output file", "error", closeErr)
 	}
 
 	if writeErr != nil || closeErr != nil {
@@ -293,6 +293,12 @@ func importLinks(
 		})
 
 		if err != nil {
+
+			if ctx.Err() != nil {
+				logger.Error("import cancelled", "error", ctx.Err())
+				return 1
+			}
+
 			skipped++
 			logger.Warn(
 				"target skipped",

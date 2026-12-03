@@ -5,8 +5,6 @@ import (
 	"errors"
 	"io"
 	"testing"
-
-	"github.com/avekrivoy/linkforge/internal/base62"
 )
 
 type repeatReader struct {
@@ -136,7 +134,7 @@ func TestCodeGeneratorUsesLow19Bits(t *testing.T) {
 		t.Fatalf("Next() error = %v", err)
 	}
 
-	want := base62.EncodeWidth(1<<16, 6)
+	want := encodeWidth(1<<16, 6)
 
 	if got != want {
 		t.Errorf("Next() = %q, want %q", got, want)

@@ -1,15 +1,18 @@
+
 package shortid
 
 import (
 	"fmt"
 	"io"
-
-	"github.com/avekrivoy/linkforge/internal/base62"
+	"strings"
 )
 
 const (
 	randomBits  = 19
 	counterBits = 16
+	codeWidth   = 6
+
+	alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 )
 
 type CodeGenerator struct {
@@ -32,13 +35,49 @@ func (g *CodeGenerator) Next() (string, error) {
 		return "", fmt.Errorf("shortid: read random bytes: %w", err)
 	}
 
-	randomValue := uint32(buf[0])<<16 |
-		uint32(buf[1])<<8 |
-		uint32(buf[2])
+	randomValue := uint64(buf[0])<<16 |
+		uint64(buf[1])<<8 |
+		uint64(buf[2])
 
 	r := randomValue & ((1 << randomBits) - 1)
-	value := (r << counterBits) | uint32(g.counter)
+	value := (r << counterBits) | uint64(g.counter)
+
+	code := encodeWidth(value, codeWidth)
+
 	g.counter++
 
-	return base62.EncodeWidth(uint64(value), 6), nil
+	return code, nil
+}
+
+// encode renders a number in Base62 without padding.
+func encode(v uint64) string {
+	var encoded [11]byte
+	i := len(encoded) - 1
+
+	for {
+		quotient, remainder := v/62, v%62
+		encoded[i] = alphabet[remainder]
+
+		if quotient == 0 {
+			break
+		}
+
+		v = quotient
+		i--
+	}
+
+	return string(encoded[i:])
+}
+
+// encodeWidth encodes a number and left-pads it with zeroes
+// to at least the specified width. The value is never truncated.
+func encodeWidth(v uint64, width int) string {
+	encoded := encode(v)
+
+	if width > len(encoded) {
+		fillers := strings.Repeat("0", width-len(encoded))
+		return fillers + encoded
+	}
+
+	return encoded
 }

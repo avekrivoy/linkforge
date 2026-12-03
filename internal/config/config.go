@@ -54,7 +54,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 	} else {
 		if !validAddr(httpAddr) {
 			configErrors = append(configErrors,
-				fmt.Errorf("LF_HTTP_ADDR: config: %w", ErrInvalid))
+				fmt.Errorf("LF_HTTP_ADDR: %w", ErrInvalid))
 		}
 
 		cfg.HTTPAddr = httpAddr
@@ -67,7 +67,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 	} else {
 		if !validAddr(adminAddr) {
 			configErrors = append(configErrors,
-				fmt.Errorf("LF_ADMIN_ADDR: config: %w", ErrInvalid))
+				fmt.Errorf("LF_ADMIN_ADDR: %w", ErrInvalid))
 		}
 
 		cfg.AdminAddr = adminAddr
@@ -80,7 +80,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 	} else {
 		if !validAddr(tcpAddr) {
 			configErrors = append(configErrors,
-				fmt.Errorf("LF_TCP_ADDR: config: %w", ErrInvalid))
+				fmt.Errorf("LF_TCP_ADDR: %w", ErrInvalid))
 		}
 
 		cfg.TCPAddr = tcpAddr
@@ -89,7 +89,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 	pgDSN, ok := l.get("LF_PG_DSN")
 
 	if !ok || len(pgDSN) == 0 {
-		configErrors = append(configErrors, fmt.Errorf("LF_PG_DSN: config: %w", ErrMissing))
+		configErrors = append(configErrors, fmt.Errorf("LF_PG_DSN: %w", ErrMissing))
 	} else {
 		cfg.PGDSN = pgDSN
 	}
@@ -97,7 +97,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 	mongoURI, ok := l.get("LF_MONGO_URI")
 
 	if !ok || len(mongoURI) == 0 {
-		configErrors = append(configErrors, fmt.Errorf("LF_MONGO_URI: config: %w", ErrMissing))
+		configErrors = append(configErrors, fmt.Errorf("LF_MONGO_URI: %w", ErrMissing))
 	} else {
 		cfg.MongoURI = mongoURI
 	}
@@ -106,10 +106,10 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 
 	if !ok {
 		configErrors = append(configErrors,
-			fmt.Errorf("LF_JWT_SECRET: config: %w", ErrMissing))
+			fmt.Errorf("LF_JWT_SECRET: %w", ErrMissing))
 	} else if len(jwtSecret) < 32 {
 		configErrors = append(configErrors,
-			fmt.Errorf("LF_JWT_SECRET: config:  %w", ErrInvalid))
+			fmt.Errorf("LF_JWT_SECRET: %w", ErrInvalid))
 	} else {
 		cfg.JWTSecret = jwtSecret
 	}
@@ -123,7 +123,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 
 		if err != nil || n <= 0 {
 			configErrors = append(configErrors,
-				fmt.Errorf("LF_CACHE_SIZE: config: %w", ErrInvalid))
+				fmt.Errorf("LF_CACHE_SIZE: %w", ErrInvalid))
 		} else {
 			cfg.CacheSize = n
 		}
@@ -139,7 +139,7 @@ func (l *EnvLoader) Load(ctx context.Context) (Config, error) {
 
 	if err != nil {
 		configErrors = append(configErrors,
-			fmt.Errorf("LF_LOG_LEVEL: config: %w", ErrInvalid))
+			fmt.Errorf("LF_LOG_LEVEL: %w", ErrInvalid))
 	} else {
 		cfg.LogLevel = level
 	}
