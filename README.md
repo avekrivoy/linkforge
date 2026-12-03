@@ -51,6 +51,31 @@ These hold for every milestone.
 ## Shortener
 The Shortener interface provides an API for managing shortened URLs. It allows users to create short links with optional custom aliases and expiration dates, resolve short codes to their original URLs, and delete links. It also supports listing links owned by a specific user with cursor-based pagination.
 
+## Environment variables
+Environment Variables
+
+| Variable | Field | Default | Validation Rule |
+| :--- | :--- | :--- | :--- |
+| `LF_HTTP_ADDR` | `HTTPAddr` | `:8080` | Valid `host:port` address; port 1–65535 |
+| `LF_ADMIN_ADDR` | `AdminAddr` | `127.0.0.1:6060` | Valid `host:port` address; port 1–65535 |
+| `LF_TCP_ADDR` | `TCPAddr` | `:7070` | Valid `host:port` address; port 1–65535 |
+| `LF_PG_DSN` | `PGDSN` | Required | Must not be empty |
+| `LF_MONGO_URI` | `MongoURI` | Required | Must not be empty |
+| `LF_JWT_SECRET` | `JWTSecret` | Required | At least 32 bytes |
+| `LF_CACHE_SIZE` | `CacheSize` | `100000` | Integer greater than 0 |
+| `LF_LOG_LEVEL` | `LogLevel` | `info` | `debug`, `info`, `warn`, or `error` (case-insensitive) |
+
+## Usage
+Import
+```
+linkctl import -in targets.txt -db links.jsonl
+```
+Export
+```
+linkctl export -db links.jsonl
+```
+
+
 ## Working on it
 
 ```bash
