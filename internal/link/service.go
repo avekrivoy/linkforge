@@ -13,16 +13,15 @@ import (
 
 var _ Shortener = (*Service)(nil)
 
-var reservedWords = []string{
-	"api",
-	"ws",
-	"healthz",
-	"readyz",
-	"metrics",
-	"admin",
-}
-
 func validateAlias(a string) error {
+	var reservedWords = []string{
+		"api",
+		"ws",
+		"healthz",
+		"readyz",
+		"metrics",
+		"admin",
+	}
 
 	if a != "" {
 		if len(a) < 3 || len(a) > 32 {
@@ -135,35 +134,29 @@ func (s *Service) Resolve(ctx context.Context, code string) (Link, error) {
 		return Link{}, err
 	}
 
-	var l Link
+	var (
+		l  Link
+		ok bool
+	)
 
 	if s.cache != nil {
-		if cachedLink, ok := s.cache.Get(code); ok {
-			l = cachedLink
-		} else {
-			var err error
-			l, err = s.Store.ByCode(ctx, code)
+		l, ok = s.cache.Get(code)
+	}
 
-			if err != nil {
-				return Link{}, fmt.Errorf(
-					"failed to resolve the code %q: %w",
-					code,
-					err,
-				)
-			}
-
-			s.cache.Put(code, l)
-		}
-	} else {
+	if !ok {
 		var err error
-		l, err = s.Store.ByCode(ctx, code)
 
+		l, err = s.Store.ByCode(ctx, code)
 		if err != nil {
 			return Link{}, fmt.Errorf(
 				"failed to resolve the code %q: %w",
 				code,
 				err,
 			)
+		}
+
+		if s.cache != nil {
+			s.cache.Put(code, l)
 		}
 	}
 

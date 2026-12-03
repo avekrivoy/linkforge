@@ -72,6 +72,30 @@ Here, `V` is the number of trie nodes visited while collecting the matching word
 
 LRU.Get remains O(1) on average even though it moves an entry, because moving an element in a doubly linked list takes constant time. A hash map provides O(1) average lookup of the list element, while the doubly linked list allows it to be moved to the front without searching.
 
+## Environment variables
+Environment Variables
+
+| Variable | Field | Default | Validation Rule |
+| :--- | :--- | :--- | :--- |
+| `LF_HTTP_ADDR` | `HTTPAddr` | `:8080` | Valid `host:port` address; port 1–65535 |
+| `LF_ADMIN_ADDR` | `AdminAddr` | `127.0.0.1:6060` | Valid `host:port` address; port 1–65535 |
+| `LF_TCP_ADDR` | `TCPAddr` | `:7070` | Valid `host:port` address; port 1–65535 |
+| `LF_PG_DSN` | `PGDSN` | Required | Must not be empty |
+| `LF_MONGO_URI` | `MongoURI` | Required | Must not be empty |
+| `LF_JWT_SECRET` | `JWTSecret` | Required | At least 32 bytes |
+| `LF_CACHE_SIZE` | `CacheSize` | `100000` | Integer greater than 0 |
+| `LF_LOG_LEVEL` | `LogLevel` | `info` | `debug`, `info`, `warn`, or `error` (case-insensitive) |
+
+## Usage
+Import
+```
+linkctl import -in targets.txt -db links.jsonl
+```
+Export
+```
+linkctl export -db links.jsonl
+```
+
 ## Working on it
 
 ```bash
